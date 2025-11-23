@@ -36,8 +36,8 @@ Current experiments:
 * A **small debug subset** (≈132 dishes) to validate the end-to-end pipeline.
 * A **scaled subset using official RGB train/test splits**, with:
 
-  * Up to 1000 train IDs requested from `rgb_train_ids.txt`
-  * After filtering missing images: **566 train / 64 val / 450 test** actually used.
+  * Up to **3000 train IDs** requested from `rgb_train_ids.txt`.
+  * After merging with metadata and filtering missing images: **1780 train / 194 val / 450 test** actually used.
 
 Metrics are still **far from production quality** and mainly show how the pipeline behaves as data scales.
 
@@ -85,7 +85,7 @@ food-calorie-estimation/
 > There are **two** main Colab notebooks:
 >
 > * `01_explore_nutrition5k.ipynb` – exploration + debug-scale experiment
-> * `02_full_training_nutrition5k.ipynb` – scaled training on official splits (e.g. `N_TRAIN_LIMIT = 1000`)
+> * `02_full_training_nutrition5k.ipynb` – scaled training on official splits (e.g. `N_TRAIN_LIMIT = 3000`)
 
 ---
 
@@ -134,12 +134,12 @@ Two levels of experiments:
 2. **Scaled subset using official splits (Notebook 02)**
 
    * Start from official `rgb_train_ids.txt` and `rgb_test_ids.txt`.
-   * Configurable train size via `N_TRAIN_LIMIT` (e.g. 1000).
-   * After merging with metadata and filtering missing RGB overhead images, one run used:
+   * Configurable train size via `N_TRAIN_LIMIT` (e.g. 3000, or `None` for full).
+   * In the latest run with `N_TRAIN_LIMIT = 3000`, after merging with metadata and filtering missing RGB images:
 
-     * 566 train
-     * 64 validation
-     * 450 test
+     * **1780 train**
+     * **194 validation**
+     * **450 test**
 
 > ⚠️ The raw Nutrition5k data is **not included** in this repo.
 > You must download it yourself and point the code to your local/Drive paths.
@@ -177,8 +177,8 @@ This will:
    ```python
    # ---------- EXPERIMENT CONFIG ----------
 
-   # Use 1000 train dish_ids from rgb_train_ids.txt
-   N_TRAIN_LIMIT = 1000      # None => use full RGB train split
+   # Use 3000 train dish_ids from rgb_train_ids.txt
+   N_TRAIN_LIMIT = 3000      # None => use full RGB train split
 
    USE_LOCAL_DISK = True     # store big data under /content/data/nutrition5k
 
@@ -186,7 +186,7 @@ This will:
 
    IMAGE_SIZE = 224
    BATCH_SIZE = 32
-   NUM_EPOCHS = 15
+   NUM_EPOCHS = 30
    LR_VIT = 3e-5
    LR_RESNET = 1e-4
    WEIGHT_DECAY = 1e-4
@@ -205,13 +205,13 @@ Checkpoints are saved to Google Drive, e.g.:
 
 ```text
 /content/drive/MyDrive/models/food-calorie-estimation/
-  vit_base_patch16_224_nutrition5k_1000.pt
+  vit_base_patch16_224_nutrition5k_3000.pt
 ```
 
 ### 4.2. Local setup (optional)
 
 ```bash
-git clone https://github.com/swanframe/food-calorie-estimation.git
+git clone https://github.com/swanfame/food-calorie-estimation.git
 cd food-calorie-estimation
 
 python3 -m venv .venv
@@ -290,7 +290,7 @@ The **scaled training** notebook extends the pipeline to official RGB splits:
 
 1. **Config cell**
 
-   * Choose train size with `N_TRAIN_LIMIT` (e.g. 1000 or `None` for full train split).
+   * Choose train size with `N_TRAIN_LIMIT` (e.g. 3000 or `None` for full train split).
    * Decide where to store data (`USE_LOCAL_DISK` vs Drive).
    * Select models to train (`MODEL_ARCH = "vit"`, `"resnet"`, or `"both"`).
    * Set hyperparameters (batch size, epochs, LR, weight decay).
@@ -316,11 +316,11 @@ The **scaled training** notebook extends the pipeline to official RGB splits:
 
    * Download overhead `rgb.png` for all dish_ids in train/val/test.
    * Filter out dish_ids with missing RGB images.
-   * One run with `N_TRAIN_LIMIT = 1000` produced:
+   * In the latest run with `N_TRAIN_LIMIT = 3000`, the effective dataset was:
 
-     * 566 train
-     * 64 val
-     * 450 test
+     * **1780 train**
+     * **194 validation**
+     * **450 test**
 
 5. **Datasets, DataLoaders & training**
 
@@ -439,14 +439,14 @@ In the current experiments:
   * ResNet-50 and ViT-B/16 with **frozen backbones**, ~5 epochs.
   * Goal: verify that the pipeline runs from data → metrics.
 
-* **Notebook 02 – Scaled subset (N_TRAIN_LIMIT = 1000)**
+* **Notebook 02 – Scaled subset (`N_TRAIN_LIMIT = 3000`)**
 
-  * ViT-B/16 with **unfrozen backbone**, 15 epochs.
-  * Effective dataset: 566 train / 64 val / 450 test (after filtering missing images).
+  * ViT-B/16 with **unfrozen backbone**, 30 epochs.
+  * Effective dataset: **1780 train / 194 val / 450 test** (after filtering missing images).
 
 ---
 
-## 10. Evaluation & Current Results
+## 10. Evaluation & Results
 
 Evaluation utilities live in:
 
@@ -465,26 +465,12 @@ src/evaluation/plots.py
 * `mape` – Mean Absolute Percentage Error (%)
 * `r2` – Coefficient of determination (R²)
 
-> Note: **MAPE is not very meaningful** on this dataset because some dishes have `total_calories` near 0, which causes the percentage error to explode. For model comparison, MAE / RMSE / R² are more informative.
+> **Note:** MAPE is not very meaningful on this dataset because some dishes have `total_calories` near 0, which causes the percentage error to explode.
+> For model comparison, **MAE / RMSE / R²** are more informative.
 
-### 10.2. Plots
+### 10.2. Debug subset (Notebook 01 – ~132 dishes total, 20 test)
 
-* `plot_true_vs_pred(...)` – scatter plot of true vs predicted calories.
-* `plot_error_histogram(...)` – histogram of prediction errors.
-
-The debug-subset plots are saved under:
-
-```text
-reports/figures/
-  debug_true_vs_pred_resnet.png
-  debug_true_vs_pred_vit.png
-  debug_error_hist_resnet.png
-  debug_error_hist_vit.png
-```
-
-### 10.3. Current Results Summary
-
-#### Debug subset (Notebook 01 – ~132 dishes total, 20 test)
+On the debug subset, we compare ResNet vs ViT:
 
 | Model              | Train / Val / Test | MAE (kCal) | RMSE (kCal) | MAPE (%) |   R²   |
 | ------------------ | ------------------ | ---------: | ----------: | -------: | :----: |
@@ -492,25 +478,20 @@ reports/figures/
 | ViT-B/16           | 92 / 20 / 20       |     178.64 |      223.29 |    97.67 | -1.784 |
 
 > These are **debug-subset** metrics: noisy and not representative of full-dataset performance.
+> They mainly confirm that the pipeline runs end-to-end.
 
-#### Scaled subset (Notebook 02 – `N_TRAIN_LIMIT = 1000` → 566/64/450)
+### 10.3. How performance scales with more data (ViT-B/16)
 
-On the scaled subset using official RGB train/test splits with:
+All experiments below use **ViT-B/16** as the backbone and predict **`total_calories`** from a single overhead RGB image.
 
-* 566 train
-* 64 validation
-* 450 test
+| Experiment                      | Train / Val / Test | Model    | MAE (kCal) | RMSE (kCal) |   R²  |
+| ------------------------------- | ------------------ | -------- | ---------: | ----------: | :---: |
+| Debug subset (~132 dishes)      | 92 / 20 / 20       | ViT-B/16 |      178.6 |       223.3 | -1.78 |
+| Scaled (`N_TRAIN_LIMIT = 1000`) | 566 / 64 / 450     | ViT-B/16 |      186.9 |       268.9 | -0.72 |
+| Scaled (`N_TRAIN_LIMIT = 3000`) | 1780 / 194 / 450   | ViT-B/16 |      159.9 |       223.0 | -0.19 |
 
-ViT-B/16 (unfrozen backbone, 15 epochs) achieves:
-
-| Model             | Train / Val / Test | MAE (kCal) | RMSE (kCal) |   R²   |
-| ----------------- | ------------------ | ---------: | ----------: | :----: |
-| ViT-B/16 (scaled) | 566 / 64 / 450     |     186.87 |      268.86 | -0.724 |
-
-> These metrics are still poor in absolute terms, but they:
-
-> * Show the pipeline working on larger, more realistic splits.
-> * Provide a baseline for future improvements (more data, better loss, tuning, etc.).
+> MAPE is intentionally omitted here because of near-zero-calorie dishes.
+> As we increase the effective training size from ~100 to ~1800 samples, MAE and RMSE improve and R² moves closer to 0 (though still negative), showing that the model benefits from more data but is **not yet accurate enough** for real-world calorie estimation.
 
 ---
 
@@ -531,7 +512,7 @@ python scripts/predict.py \
   --device auto
 ```
 
-Example (Colab, using the debug ViT checkpoint):
+Example (Colab, using a debug ViT checkpoint):
 
 ```bash
 python scripts/predict.py \
@@ -590,7 +571,7 @@ Current limitations:
 * Training so far is on:
 
   * A **small debug subset**, and
-  * A **limited-scaled subset** (effective size 566/64/450), not the full dataset.
+  * A **scaled subset** with an effective size of **1780/194/450**, not the full dataset.
 * Predictions are **not yet reliable** calorie estimates.
 * Uses only **overhead RGB images** (no depth / multi-view).
 * No extensive hyperparameter search, scheduling, or model selection yet.
