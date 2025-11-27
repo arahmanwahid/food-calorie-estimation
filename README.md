@@ -11,6 +11,25 @@ Estimate the total calories of a meal **from a single overhead image** using dee
 
 ---
 
+## Table of Contents
+
+1. [Project Overview](#1-project-overview)
+2. [Repository Structure](#2-repository-structure)
+3. [Dataset – Nutrition5k](#3-dataset--nutrition5k)
+4. [How to Run (Quickstart)](#4-how-to-run-quickstart)
+5. [Notebook 01  (Debug Subset)](#5-notebook-01--01_explore_nutrition5kipynb-debug-subset)
+6. [Notebook 02 (Scaled Training)](#6-notebook-02--02_full_training_nutrition5kipynb-scaled-training)
+7. [Data Pipeline](#7-data-pipeline)
+8. [Models](#8-models)
+9. [Training Logic](#9-training-logic)
+10. [Evaluation & Results](#10-evaluation--results)
+11. [Inference – Predict from a New Image](#11-inference--predict-from-a-new-image)
+12. [Limitations & Future Work](#12-limitations--future-work)
+13. [License & Credits](#13-license--credits)
+14. [Author](#14-author)
+
+---
+
 ## 1. Project Overview
 
 This project predicts the **total calories (kCal)** of a plate of food from **one overhead RGB image**.
