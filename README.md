@@ -1,9 +1,13 @@
 # Food Calorie Estimation from a Single Image
 
+![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue)
+![PyTorch 2.2.0](https://img.shields.io/badge/PyTorch-2.2.0-red)
+![Vision Transformers](https://img.shields.io/badge/ViT-Vision%20Transformers-yellow)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-ML%20Metrics-orange)
+![Google Colab](https://img.shields.io/badge/Google-Colab-F9AB00)
+
 Estimate the total calories of a meal **from a single overhead image** using deep learning  
 (CNN + Vision Transformer) on the **Nutrition5k** dataset.
-
-> 🔧 Tech stack: PyTorch · torchvision · timm (Vision Transformers) · scikit-learn · Google Colab
 
 ---
 
